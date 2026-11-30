@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DFD — Hypertensive Retinopathy Detection System</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;padding:30px 24px 60px;}
+
+    h1{text-align:center;font-size:2rem;color:#38bdf8;margin-bottom:6px;letter-spacing:1px;}
+    .subtitle{text-align:center;color:#94a3b8;margin-bottom:50px;font-size:0.9rem;}
+
+    /* ── Section ── */
+    .section{margin-bottom:70px;}
+    .section-title{
+      font-size:1.15rem;font-weight:800;color:#0f172a;
+      background:linear-gradient(90deg,#38bdf8,#818cf8);
+      display:inline-block;padding:6px 18px;border-radius:8px;
+      margin-bottom:22px;letter-spacing:.5px;
+    }
+    .card{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:34px 28px;}
+
+    /* ── Shared node styles ── */
+    .entity{
+      background:#1d4ed8;color:#fff;font-weight:700;font-size:.82rem;
+      padding:14px 20px;border-radius:12px;text-align:center;min-width:110px;
+      border:2px solid #3b82f6;box-shadow:0 4px 20px rgba(29,78,216,.4);
+    }
+    .process{
+      background:#065f46;color:#fff;font-weight:600;font-size:.78rem;
+      padding:14px 20px;border-radius:50px;text-align:center;min-width:140px;
+      border:2px solid #10b981;box-shadow:0 4px 20px rgba(6,95,70,.4);
+    }
+    .datastore{
+      background:transparent;color:#fbbf24;font-weight:600;font-size:.76rem;
+      padding:10px 20px;border-top:3px solid #fbbf24;border-bottom:3px solid #fbbf24;
+      text-align:center;min-width:140px;
+    }
+
+    /* ── Arrows ── */
+    .arr-h{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:70px;gap:3px;}
+    .arr-h-line{height:2px;background:#38bdf8;width:60px;position:relative;}
+    .arr-h-line::after{content:'▶';position:absolute;right:-10px;top:-9px;color:#38bdf8;font-size:.75rem;}
+    .arr-h-label{font-size:.62rem;color:#94a3b8;text-align:center;max-width:80px;}
+
+    .arr-v{display:flex;flex-direction:column;align-items:center;gap:3px;}
+    .arr-v-line{width:2px;height:32px;background:#38bdf8;position:relative;margin:0 auto;}
+    .arr-v-line::after{content:'▼';position:absolute;bottom:-12px;left:-6px;color:#38bdf8;font-size:.72rem;}
+    .arr-v-label{font-size:.62rem;color:#94a3b8;text-align:center;max-width:160px;padding:2px 6px;border-radius:4px;}
+
+    /* ── Layouts ── */
+    .row{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:nowrap;}
+    .col{display:flex;flex-direction:column;align-items:center;gap:6px;}
+
+    /* ── Level-0 big system box ── */
+    .system-box{
+      background:linear-gradient(135deg,#064e3b,#065f46);
+      border:2px solid #10b981;border-radius:18px;
+      padding:22px 30px;text-align:center;min-width:220px;
+      box-shadow:0 0 32px rgba(16,185,129,.25);
+    }
+    .system-box .title{font-size:1rem;font-weight:800;color:#34d399;margin-bottom:6px;}
+    .system-box .sub{font-size:.7rem;color:#a7f3d0;opacity:.85;}
+
+    /* ── Level-1 grid ── */
+    .l1-grid{display:grid;grid-template-columns:1fr 80px 1fr 80px 1fr;gap:0;align-items:center;}
+    .l1-col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+    .l1-center{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;padding-top:20px;}
+
+    /* ── Process colour variants ── */
+    .p-blue{background:#1e3a8a!important;border-color:#60a5fa!important;}
+    .p-teal{background:#134e4a!important;border-color:#2dd4bf!important;}
+    .p-orange{background:#7c2d12!important;border-color:#fb923c!important;}
+    .p-purple{background:#4c1d95!important;border-color:#a78bfa!important;}
+    .p-green{background:#14532d!important;border-color:#4ade80!important;}
+    .p-pink{background:#831843!important;border-color:#f472b6!important;}
+
+    /* ── Level-2  ── */
+    .l2-wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+    .step-flow{display:flex;flex-direction:column;align-items:center;gap:0;max-width:420px;margin:0 auto;}
+    .step-box{
+      background:#1e3a5f;border:1.5px solid #38bdf8;color:#e2e8f0;
+      font-size:.8rem;font-weight:600;padding:12px 20px;border-radius:10px;
+      text-align:center;width:100%;
+    }
+    .step-box.start{background:#1d4ed8;border-color:#60a5fa;}
+    .step-box.end{background:#065f46;border-color:#34d399;}
+    .step-box.model{background:#7c2d12;border-color:#fb923c;}
+    .step-box.decision{
+      background:#4c1d95;border-color:#a78bfa;
+      clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+      padding:22px 30px;
+    }
+    .step-dn{width:2px;height:28px;background:#38bdf8;position:relative;margin:0 auto;}
+    .step-dn::after{content:'▼';position:absolute;bottom:-13px;left:-6px;color:#38bdf8;font-size:.72rem;}
+    .step-lbl{font-size:.6rem;color:#64748b;text-align:center;padding:2px 0 6px;}
+
+    /* ── Branch box ── */
+    .branch-wrap{display:flex;gap:14px;width:100%;justify-content:center;}
+    .branch-box{
+      flex:1;border-radius:10px;padding:12px;font-size:.7rem;font-weight:600;line-height:1.7;
+    }
+    .b-green{background:#14532d;border:1.5px solid #4ade80;color:#bbf7d0;}
+    .b-red{background:#7c1d1d;border:1.5px solid #f87171;color:#fee2e2;}
+
+    /* ── Table right panel ── */
+    .metric-table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px;}
+    .metric-table th{background:#0f172a;color:#38bdf8;padding:8px 12px;border:1px solid #334155;text-align:left;}
+    .metric-table td{padding:8px 12px;border:1px solid #334155;}
+    .metric-table tr:nth-child(even) td{background:#162032;}
+
+    /* ── Legend ── */
+    .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;padding:10px 16px;background:#0f172a;border-radius:10px;}
+    .legend-item{display:flex;align-items:center;gap:8px;font-size:.75rem;color:#94a3b8;}
+    .legend-sw{width:24px;height:14px;border-radius:4px;}
+
+    @media(max-width:700px){.l2-wrap{grid-template-columns:1fr;}.l1-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<h1>🏥 Data Flow Diagrams</h1>
+<p class="subtitle">Hypertensive Retinopathy Detection System — InceptionV3 Transfer Learning</p>
+
+<!-- ═══════════════════════ LEVEL 0 ═══════════════════════ -->
+<div class="section">
+  <div class="section-title">📌 Level 0 — Context Diagram (Big Picture)</div>
+  <div class="card">
+
+    <div class="row" style="gap:0;">
+
+      <!-- User -->
+      <div class="col">
+        <div class="entity">👤<br/>Patient /<br/>Clinician</div>
+      </div>
+
+      <!-- User → System -->
+      <div class="arr-h">
+        <div class="arr-h-line"></div>
+        <div class="arr-h-label">Retinal Fundus Image (JPG/PNG)</div>
+      </div>
+
+      <!-- System -->
+      <div class="system-box">
+        <div class="title">🏥 Hypertensive Retinopathy<br/>Detection System</div>
+        <div class="sub">InceptionV3 · Flask · ODIR-5K</div>
+      </div>
+
+      <!-- System → User -->
+      <div class="arr-h">
+        <div class="arr-h-line"></div>
+        <div class="arr-h-label">Diagnosis + Confidence %</div>
+      </div>
+
+      <!-- Output entity -->
+      <div class="entity" style="background:#065f46;border-color:#10b981;">✅<br/>Diagnosis<br/>Report</div>
+
+    </div>
+
+    <!-- Datastores below -->
+    <div style="display:flex;justify-content:center;gap:40px;margin-top:36px;flex-wrap:wrap;">
+      <div class="col">
+        <div style="font-size:.62rem;color:#38bdf8;margin-bottom:4px;">↑ feeds system</div>
+        <div class="datastore">📦 hypertensive_graph.pb<br/>Frozen TF Model</div>
+      </div>
+      <div class="col">
+        <div style="font-size:.62rem;color:#38bdf8;margin-bottom:4px;">↑ feeds system</div>
+        <div class="datastore">🏷️ hypertensive_labels.txt<br/>Class Labels</div>
+      </div>
+      <div class="col">
+        <div style="font-size:.62rem;color:#38bdf8;margin-bottom:4px;">↑ used in training</div>
+        <div class="datastore">🗄️ ODIR-5K Dataset<br/>Normal / Hypertension</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-sw" style="background:#1d4ed8;border:2px solid #3b82f6;"></div>External Entity (User / Report)</div>
+      <div class="legend-item"><div class="legend-sw" style="background:#065f46;border-radius:20px;border:2px solid #10b981;"></div>Process (Main System)</div>
+      <div class="legend-item"><div class="legend-sw" style="background:transparent;border-top:3px solid #fbbf24;border-bottom:3px solid #fbbf24;"></div>Data Store</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ LEVEL 1 ═══════════════════════ -->
+<div class="section">
+  <div class="section-title">📌 Level 1 — Main System Processes</div>
+  <div class="card">
+    <div class="l1-grid">
+
+      <!-- Col 1: Main pipeline -->
+      <div class="l1-col">
+        <div class="entity" style="font-size:.88rem;">👤 Clinician</div>
+
+        <div class="arr-v"><div class="arr-v-line"></div><div style="height:14px;"></div>
+          <div class="arr-v-label">Upload JPG/PNG Image</div></div>
+
+        <div class="process p-blue" style="width:100%;">1.0<br/>🌐 Web Interface<br/><span style="font-size:.68rem;opacity:.8;">Flask · app1.py</span></div>
+
+        <div class="arr-v"><div class="arr-v-line"></div><div style="height:14px;"></div>
+          <div class="arr-v-label">Raw Image File Saved</div></div>
+
+        <div class="process p-teal" style="width:100%;">2.0<br/>⚙️ Pre-processing<br/><span style="font-size:.68rem;opacity:.8;">label_image.py</span></div>
+
+        <div class="arr-v"><div class="arr-v-line"></div><div style="height:14px;"></div>
+          <div class="arr-v-label">Normalised 299×299 Tensor</div></div>
+
+        <div class="process p-orange" style="width:100%;">3.0<br/>🧠 AI Classification<br/><span style="font-size:.68rem;opacity:.8;">InceptionV3 Model</span></div>
+
+        <div class="arr-v"><div class="arr-v-line"></div><div style="height:14px;"></div>
+          <div class="arr-v-label">Probability Score [Normal, Hypertension]</div></div>
+
+        <div class="process p-purple" style="width:100%;">4.0<br/>📋 Result Mapping<br/><span style="font-size:.68rem;opacity:.8;">Label + Confidence %</span></div>
+
+        <div class="arr-v"><div class="arr-v-line"></div><div style="height:14px;"></div>
+          <div class="arr-v-label">Diagnosis + Risk Level → back to 1.0</div></div>
+
+        <div class="entity" style="font-size:.78rem;">✅ Result Shown to User</div>
+      </div>
+
+      <!-- Spacer -->
+      <div></div>
+
+      <!-- Col 2: Data stores -->
+      <div class="l1-center">
+        <div style="text-align:center;color:#64748b;font-size:.72rem;font-weight:700;letter-spacing:1px;margin-bottom:6px;">DATA STORES</div>
+
+        <div class="datastore" style="width:100%;">📦 hypertensive_graph.pb<br/>Frozen TF Model (87 MB)</div>
+        <div style="font-size:.67rem;color:#38bdf8;">↙ feeds into 3.0</div>
+
+        <div class="datastore" style="width:100%;">🏷️ hypertensive_labels.txt<br/>["hypertension", "normal"]</div>
+        <div style="font-size:.67rem;color:#38bdf8;">↙ feeds into 4.0</div>
+
+        <div class="datastore" style="width:100%;">🗄️ dataset_hypertension/<br/>800 Hyp + 2873 Normal</div>
+        <div style="font-size:.67rem;color:#38bdf8;">↙ used during training only</div>
+
+        <div class="datastore" style="width:100%;">📁 bottleneck_dir_v2/<br/>Pre-computed Features</div>
+        <div style="font-size:.67rem;color:#38bdf8;">↙ speeds up training</div>
+      </div>
+
+      <!-- Spacer -->
+      <div></div>
+
+      <!-- Col 3: Segmentation branch -->
+      <div class="l1-center" style="padding-top:0;">
+        <div style="text-align:center;color:#64748b;font-size:.72rem;font-weight:700;letter-spacing:1px;margin-bottom:8px;">SEGMENTATION BRANCH</div>
+
+        <div class="process p-pink" style="width:100%;">5.0<br/>🔬 Image Segmentation<br/><span style="font-size:.68rem;opacity:.8;">image_fuzzy_clustering.py</span></div>
+
+        <div style="margin-top:14px;background:#0f172a;border-radius:10px;padding:14px;font-size:.7rem;color:#94a3b8;line-height:1.8;width:100%;">
+          <b style="color:#f472b6;">Input:</b> Retinal image + K clusters<br/>
+          <b style="color:#f472b6;">Step 1:</b> Resize image to 50%<br/>
+          <b style="color:#f472b6;">Step 2:</b> Gaussian blur (denoise)<br/>
+          <b style="color:#f472b6;">Step 3:</b> Flatten 3D → 2D pixels<br/>
+          <b style="color:#f472b6;">Step 4:</b> EM Clustering (E-step / M-step)<br/>
+          <b style="color:#f472b6;">Step 5:</b> Reconstruct segmented image<br/>
+          <b style="color:#f472b6;">Output:</b> orig_image.jpg + em_image.jpg
+        </div>
+
+        <div style="margin-top:14px;background:#0f172a;border-radius:10px;padding:14px;font-size:.7rem;color:#94a3b8;line-height:1.8;width:100%;">
+          <b style="color:#38bdf8;">Training Sub-process (offline):</b><br/>
+          ODIR-5K → prepare_odir_data.py → Filter<br/>
+          → augment_data.py (×6 augmentation)<br/>
+          → retrain.py · 4000 steps · lr=0.001<br/>
+          → hypertensive_graph.pb saved
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ LEVEL 2 ═══════════════════════ -->
+<div class="section">
+  <div class="section-title">📌 Level 2 — Detailed Prediction Pipeline</div>
+  <div class="card">
+    <div class="l2-wrap">
+
+      <!-- Left: step-by-step prediction flow -->
+      <div>
+        <div style="text-align:center;color:#38bdf8;font-size:.85rem;font-weight:700;margin-bottom:18px;">🔬 AI Prediction Process (Process 3.0 Expanded)</div>
+        <div class="step-flow">
+
+          <div class="step-box start">👤 User Uploads Retinal Image<br/><span style="font-size:.68rem;opacity:.7;">POST /predict — app1.py</span></div>
+          <div class="step-dn"></div><div class="step-lbl">HTTP POST with image file</div>
+
+          <div class="step-box">💾 Save to Server Disk<br/><span style="font-size:.68rem;opacity:.7;">secure_filename() → /uploads/</span></div>
+          <div class="step-dn"></div><div class="step-lbl">file path passed to inference</div>
+
+          <div class="step-box">🖼️ Read & Decode Image<br/><span style="font-size:.68rem;opacity:.7;">tf.io.read_file() → decode_jpeg/png</span></div>
+          <div class="step-dn"></div><div class="step-lbl">raw pixel tensor</div>
+
+          <div class="step-box">📐 Resize to 299 × 299 px<br/><span style="font-size:.68rem;opacity:.7;">tf.image.resize_bilinear()</span></div>
+          <div class="step-dn"></div><div class="step-lbl">required by InceptionV3</div>
+
+          <div class="step-box">📊 Normalise Pixels → [-1, +1]<br/><span style="font-size:.68rem;opacity:.7;">(pixel − 128) / 128</span></div>
+          <div class="step-dn"></div><div class="step-lbl">standardised input tensor</div>
+
+          <div class="step-box model">🧠 Load hypertensive_graph.pb<br/><span style="font-size:.68rem;opacity:.7;">Frozen InceptionV3 graph (87 MB)</span></div>
+          <div class="step-dn"></div><div class="step-lbl">model weights applied</div>
+
+          <div class="step-box model">⚡ Run TF Session<br/><span style="font-size:.68rem;opacity:.7;">input: "input:0" · output: "final_result:0"</span></div>
+          <div class="step-dn"></div><div class="step-lbl">forward pass through ~24M parameters</div>
+
+          <div class="step-box">📈 Raw Probability Array<br/><span style="font-size:.68rem;opacity:.7;">e.g. [0.96, 0.04] → [Hypertension, Normal]</span></div>
+          <div class="step-dn"></div><div class="step-lbl">softmax output from final layer</div>
+
+          <div class="step-box">🏆 Pick Highest Class<br/><span style="font-size:.68rem;opacity:.7;">argsort()[-1] → label lookup</span></div>
+          <div class="step-dn"></div><div class="step-lbl">predict label + confidence %</div>
+
+          <div class="step-dn"></div>
+          <!-- Decision branch -->
+          <div class="branch-wrap">
+            <div class="branch-box b-red">
+              🔴 <b>Hypertension Detected</b><br/>
+              "Hypertensive Retinopathy<br/>
+              Detected (96% Confidence)<br/>
+              ⚠️ High Risk of Heart Attack<br/>
+              & Stroke — See Cardiologist"
+            </div>
+            <div class="branch-box b-green">
+              🟢 <b>Normal Fundus</b><br/>
+              "Normal Retina<br/>
+              (92% Confidence)<br/>
+              ✅ Low Risk of<br/>
+              Heart Disease"
+            </div>
+          </div>
+
+          <div class="step-dn"></div><div class="step-lbl">result rendered in browser</div>
+          <div class="step-box">🗑️ Delete Temp Image File<br/><span style="font-size:.68rem;opacity:.7;">os.remove(file_path)</span></div>
+          <div class="step-dn"></div>
+          <div class="step-box end">✅ Diagnosis Displayed to User</div>
+
+        </div>
+      </div>
+
+      <!-- Right: metrics + class info -->
+      <div>
+        <div style="text-align:center;color:#38bdf8;font-size:.85rem;font-weight:700;margin-bottom:18px;">📊 Model Performance & Class Definitions</div>
+
+        <!-- Metrics table -->
+        <div style="margin-bottom:24px;">
+          <div style="color:#94a3b8;font-size:.72rem;font-weight:700;letter-spacing:.5px;margin-bottom:8px;">EVALUATION METRICS (928-image test set)</div>
+          <table class="metric-table">
+            <tr><th>Metric</th><th>Score</th></tr>
+            <tr><td>Precision</td><td style="color:#4ade80;font-weight:700;">96.08%</td></tr>
+            <tr><td>Recall / Sensitivity</td><td style="color:#60a5fa;font-weight:700;">76.50%</td></tr>
+            <tr><td>Specificity</td><td style="color:#a78bfa;font-weight:700;">80.47%</td></tr>
+            <tr><td>F1 Score</td><td style="color:#fb923c;font-weight:700;">85.18%</td></tr>
+            <tr><td>AUC-ROC</td><td style="color:#f472b6;font-weight:700;">0.8861</td></tr>
+            <tr><td>Accuracy</td><td style="color:#94a3b8;">77.05%*</td></tr>
+          </table>
+          <div style="font-size:.62rem;color:#64748b;margin-top:5px;">* Lower due to imbalanced eval set (800 Hyp vs 128 Normal)</div>
+        </div>
+
+        <!-- Class definitions -->
+        <div style="color:#94a3b8;font-size:.72rem;font-weight:700;letter-spacing:.5px;margin-bottom:10px;">OUTPUT CLASSES</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+
+          <div style="background:#7c1d1d;border:1.5px solid #f87171;border-radius:10px;padding:14px;">
+            <div style="color:#f87171;font-weight:700;font-size:.85rem;">🔴 Class: Hypertension</div>
+            <div style="font-size:.7rem;color:#fee2e2;margin-top:6px;line-height:1.8;">
+              Retinal signs of sustained high blood pressure<br/>
+              Symptoms: AV nicking, flame haemorrhages, cotton-wool spots<br/>
+              <b>Action: Refer to cardiologist. High cardiovascular risk.</b>
+            </div>
+          </div>
+
+          <div style="background:#14532d;border:1.5px solid #4ade80;border-radius:10px;padding:14px;">
+            <div style="color:#4ade80;font-weight:700;font-size:.85rem;">🟢 Class: Normal</div>
+            <div style="font-size:.7rem;color:#d1fae5;margin-top:6px;line-height:1.8;">
+              Healthy retinal vasculature with no hypertensive changes<br/>
+              No arterial narrowing or haemorrhagic lesions detected<br/>
+              <b>Action: Routine follow-up. Low cardiovascular risk.</b>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Confusion matrix -->
+        <div style="margin-top:22px;">
+          <div style="color:#94a3b8;font-size:.72rem;font-weight:700;letter-spacing:.5px;margin-bottom:10px;">CONFUSION MATRIX</div>
+          <table class="metric-table" style="text-align:center;">
+            <tr><th></th><th>Pred: Hypertension</th><th>Pred: Normal</th></tr>
+            <tr>
+              <td style="color:#f472b6;font-weight:700;">Actual: Hypertension</td>
+              <td style="color:#4ade80;font-weight:700;">612 ✅ TP</td>
+              <td style="color:#f87171;">188 ❌ FN</td>
+            </tr>
+            <tr>
+              <td style="color:#60a5fa;font-weight:700;">Actual: Normal</td>
+              <td style="color:#f87171;">25 ❌ FP</td>
+              <td style="color:#4ade80;font-weight:700;">103 ✅ TN</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Training pipeline summary -->
+        <div style="margin-top:22px;background:#0f172a;border-radius:10px;padding:14px;font-size:.7rem;color:#94a3b8;line-height:1.9;">
+          <div style="color:#38bdf8;font-weight:700;margin-bottom:6px;">⚙️ Training Pipeline Summary</div>
+          <b style="color:#a78bfa;">Dataset:</b> ODIR-5K → Filtered to H + N classes<br/>
+          <b style="color:#a78bfa;">Augmentation:</b> 128 → 800 Hypertension images (×6)<br/>
+          <b style="color:#a78bfa;">Architecture:</b> InceptionV3 (pre-trained ImageNet)<br/>
+          <b style="color:#a78bfa;">Training steps:</b> 4,000 · Learning rate: 0.001<br/>
+          <b style="color:#a78bfa;">Bottleneck dir:</b> bottleneck_dir_v2/ (cached features)<br/>
+          <b style="color:#a78bfa;">Output:</b> hypertensive_graph.pb (87 MB frozen model)
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center;color:#475569;font-size:.7rem;padding-top:10px;">
+  Generated for Capstone Research Project — Hypertensive Retinopathy Detection System &nbsp;|&nbsp; InceptionV3 · Flask · ODIR-5K
+</div>
+
+</body>
+</html>
