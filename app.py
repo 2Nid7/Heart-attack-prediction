@@ -6,7 +6,7 @@ import label_image
 def load_image(image):
     text = label_image.main(image)
     return text
-
+#Hii
 app = Flask(__name__)
 
 @app.route('/')
